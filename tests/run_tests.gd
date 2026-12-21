@@ -11,8 +11,12 @@ func _initialize() -> void:
 	test_health_component()
 	test_velocity_component()
 	test_hitbox_single_hit()
-	test_shooter_fan_angles()
+	test_weapon_fan_angles()
+	test_stats_combine_with_weapon()
 	test_upgrades()
+	test_weapon_power_up()
+	test_screen_clamp()
+	test_enemy_scaling()
 	test_dive_component()
 	print("%d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -67,14 +71,29 @@ func test_hitbox_single_hit() -> void:
 	hitbox.free()
 
 
-func test_shooter_fan_angles() -> void:
+func test_weapon_fan_angles() -> void:
+	var weapon := Weapon.new()
+	weapon.fan_degrees = 10.0
+	check(weapon.get_fan_angles() == [0.0], "one bullet flies straight")
+	weapon.projectiles_per_shot = 3
+	check(weapon.get_fan_angles() == [-10.0, 0.0, 10.0], "three bullets fan out evenly")
+	weapon.projectiles_per_shot = 2
+	check(weapon.get_fan_angles() == [-5.0, 5.0], "two bullets sit either side of centre")
+
+
+func test_stats_combine_with_weapon() -> void:
 	var shooter := ShooterComponent.new()
-	shooter.fan_degrees = 10.0
-	check(shooter.get_fan_angles() == [0.0], "one bullet flies straight")
-	shooter.projectiles_per_shot = 3
-	check(shooter.get_fan_angles() == [-10.0, 0.0, 10.0], "three bullets fan out evenly")
-	shooter.projectiles_per_shot = 2
-	check(shooter.get_fan_angles() == [-5.0, 5.0], "two bullets sit either side of centre")
+	var blaster := Weapon.new()
+	blaster.shots_per_second = 4.0
+	shooter.default_weapon = blaster
+	shooter.reset_weapon()
+	shooter.base_damage = 2
+	shooter.fire_rate_multiplier = 1.5
+	check(is_equal_approx(shooter.get_shots_per_second(), 6.0), "fire-rate stat multiplies the weapon's rate")
+	var heavy := Weapon.new()
+	heavy.damage_multiplier = 3.0
+	shooter.equip_weapon(heavy, 5.0)
+	check(shooter.get_damage() == 6, "damage stat is scaled by the weapon's multiplier")
 	shooter.free()
 
 
@@ -83,40 +102,94 @@ func test_upgrades() -> void:
 	var ship := Node.new()
 	var shooter := ShooterComponent.new()
 	var health := HealthComponent.new()
+	var movement := VelocityComponent.new()
 	ship.add_child(shooter)
 	ship.add_child(health)
+	ship.add_child(movement)
+	shooter.default_weapon = Weapon.new()
+	shooter.reset_weapon()
 	health.setup(3)
 	health.take_damage(2)
 
 	var fire := FireRateUpgrade.new()
 	fire.multiplier = 2.0
-	fire.max_shots_per_second = 10.0
-	shooter.shots_per_second = 4.0
+	fire.max_multiplier = 3.0
 	fire.apply(ship)
-	check(is_equal_approx(shooter.shots_per_second, 8.0), "fire rate upgrade multiplies")
+	check(is_equal_approx(shooter.fire_rate_multiplier, 2.0), "fire rate upgrade multiplies")
 	fire.apply(ship)
-	check(is_equal_approx(shooter.shots_per_second, 10.0), "fire rate upgrade is capped")
-
-	var multi := MultiShotUpgrade.new()
-	multi.max_projectiles = 3
-	for i in 5:
-		multi.apply(ship)
-	check(shooter.projectiles_per_shot == 3, "multi-shot upgrade adds bullets up to its cap")
+	check(is_equal_approx(shooter.fire_rate_multiplier, 3.0), "fire rate upgrade is capped")
 
 	var damage := DamageUpgrade.new()
 	damage.apply(ship)
-	check(shooter.damage == 2, "damage upgrade adds damage")
+	check(shooter.base_damage == 2, "damage upgrade adds damage")
+
+	movement.max_speed = 300.0
+	movement.acceleration = 3000.0
+	var speed := MoveSpeedUpgrade.new()
+	speed.extra_speed = 60.0
+	speed.max_speed = 400.0
+	speed.apply(ship)
+	check(is_equal_approx(movement.max_speed, 360.0), "speed upgrade adds speed")
+	check(is_equal_approx(movement.acceleration, 3600.0), "speed upgrade keeps acceleration in proportion")
+	speed.apply(ship)
+	check(is_equal_approx(movement.max_speed, 400.0), "speed upgrade is capped")
 
 	var repair := HealUpgrade.new()
 	repair.amount = 1
 	repair.apply(ship)
 	check(health.current_health == 2, "repair upgrade heals")
 
+	check(not fire.is_temporary(), "stat ups are permanent")
+
 	var lonely := Node.new()
 	fire.apply(lonely)
 	check(true, "upgrades do nothing (and don't crash) on nodes without the component")
 	lonely.free()
 	ship.free()
+
+
+func test_weapon_power_up() -> void:
+	var ship := Node.new()
+	var shooter := ShooterComponent.new()
+	ship.add_child(shooter)
+	var blaster := Weapon.new()
+	shooter.default_weapon = blaster
+	shooter.reset_weapon()
+
+	var spread := Weapon.new()
+	spread.projectiles_per_shot = 5
+	var power := WeaponPowerUp.new()
+	power.weapon = spread
+	power.duration = 1.0
+	check(power.is_temporary(), "weapon power-ups are temporary")
+	power.apply(ship)
+	check(shooter.weapon == spread, "power-up equips its weapon")
+	shooter._physics_process(0.6)
+	check(shooter.weapon == spread, "weapon lasts until the timer runs out")
+	shooter._physics_process(0.6)
+	check(shooter.weapon == blaster, "then the default weapon comes back")
+	ship.free()
+
+
+func test_screen_clamp() -> void:
+	var clamp := ScreenClampComponent.new()
+	clamp.margin = Vector2(10, 20)
+	var area := Rect2(0, 0, 540, 960)
+	check(clamp.clamp_point(Vector2(100, 100), area) == Vector2(100, 100), "points inside are untouched")
+	check(clamp.clamp_point(Vector2(-50, 2000), area) == Vector2(10, 940), "points outside are pulled in by the margin")
+	clamp.free()
+
+
+func test_enemy_scaling() -> void:
+	var stats := EnemyStats.new()
+	stats.max_health = 4
+	stats.move_speed = 100.0
+	stats.score_value = 10
+	var tough := stats.scaled(2.5, 1.2)
+	check(tough.max_health == 10, "scaled enemies have more health")
+	check(is_equal_approx(tough.move_speed, 120.0), "scaled enemies are faster")
+	check(tough.score_value == 25, "scaled enemies are worth more")
+	check(stats.max_health == 4, "the original stats are left alone")
 
 
 func test_dive_component() -> void:

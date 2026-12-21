@@ -14,10 +14,14 @@
 [ext_resource type="PackedScene" path="res://entities/pickup/pickup.tscn" id="12_pickup"]
 [ext_resource type="Script" path="res://data/upgrade.gd" id="13_upgrade"]
 [ext_resource type="Resource" path="res://data/upgrades/fire_rate.tres" id="14_fire"]
-[ext_resource type="Resource" path="res://data/upgrades/multi_shot.tres" id="15_multi"]
+[ext_resource type="Resource" path="res://data/upgrades/move_speed.tres" id="15_speed"]
 [ext_resource type="Resource" path="res://data/upgrades/damage.tres" id="16_damage"]
 [ext_resource type="Resource" path="res://data/upgrades/repair.tres" id="17_repair"]
 [ext_resource type="Script" path="res://entities/background/starfield.gd" id="18_stars"]
+[ext_resource type="Resource" path="res://data/upgrades/power_spread.tres" id="19_spread"]
+[ext_resource type="Resource" path="res://data/upgrades/power_rapid.tres" id="20_rapid"]
+[ext_resource type="Resource" path="res://data/upgrades/power_heavy.tres" id="21_heavy"]
+[ext_resource type="Script" path="res://systems/difficulty_director.gd" id="22_difficulty"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_v"]
 size = Vector2(40, 1400)
@@ -53,15 +57,20 @@ default_color = Color(0.3, 0.35, 0.5, 1)
 [node name="Player" parent="World" instance=ExtResource("2_player")]
 position = Vector2(270, 870)
 
-[node name="EnemySpawner" type="Node2D" parent="World"]
+[node name="DifficultyDirector" type="Node" parent="World"]
+script = ExtResource("22_difficulty")
+
+[node name="EnemySpawner" type="Node2D" parent="World" node_paths=PackedStringArray("difficulty")]
 script = ExtResource("3_spawner")
+difficulty = NodePath("../DifficultyDirector")
 enemy_scene = ExtResource("4_enemy")
 enemy_types = Array[ExtResource("10_stats")]([ExtResource("5_slime"), ExtResource("5_slime"), ExtResource("6_runner"), ExtResource("7_brute")])
 
 [node name="UpgradeDropper" type="Node2D" parent="World"]
 script = ExtResource("11_dropper")
+drop_chance = 0.2
 pickup_scene = ExtResource("12_pickup")
-upgrades = Array[ExtResource("13_upgrade")]([ExtResource("14_fire"), ExtResource("15_multi"), ExtResource("16_damage"), ExtResource("17_repair")])
+upgrades = Array[ExtResource("13_upgrade")]([ExtResource("14_fire"), ExtResource("16_damage"), ExtResource("15_speed"), ExtResource("17_repair"), ExtResource("19_spread"), ExtResource("20_rapid"), ExtResource("21_heavy")])
 
 [node name="ScoreKeeper" type="Node" parent="World"]
 script = ExtResource("8_score")

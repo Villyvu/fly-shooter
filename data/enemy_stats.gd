@@ -14,3 +14,17 @@ extends Resource
 @export var score_value: int = 10
 @export var color: Color = Color(1, 0.35, 0.35)
 @export_range(0.5, 3.0, 0.05) var size_scale: float = 1.0
+## This enemy only starts appearing once the difficulty reaches this level.
+@export var min_level: int = 0
+
+
+## A tougher copy of these stats. The original .tres file is never changed,
+## so every spawn starts from the same tuned numbers.
+func scaled(health_multiplier: float, speed_multiplier: float) -> EnemyStats:
+	var copy := duplicate() as EnemyStats
+	copy.max_health = maxi(1, roundi(max_health * health_multiplier))
+	copy.move_speed = move_speed * speed_multiplier
+	copy.acceleration = acceleration * speed_multiplier
+	# Tougher enemies are worth more.
+	copy.score_value = roundi(score_value * health_multiplier)
+	return copy

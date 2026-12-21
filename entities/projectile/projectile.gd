@@ -8,13 +8,17 @@ extends Node2D
 var direction := Vector2.UP
 ## Set by whoever fires it (ShooterComponent) before it enters the tree.
 var damage := 1
+## Set by the shooter from its Weapon, also before it enters the tree.
+var color := Color(0.7, 0.95, 1)
 
 @onready var hitbox: HitboxComponent = $HitboxComponent
+@onready var visual: Polygon2D = $Visual
 
 
 func _ready() -> void:
 	rotation = direction.angle()
 	hitbox.damage = damage
+	visual.color = color
 	hitbox.hit_landed.connect(_on_hit_landed)
 
 
