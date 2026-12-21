@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/projectile/projectile.gd" id="1_proj"]
+[ext_resource type="Script" path="res://components/hitbox_component.gd" id="2_hitbox"]
+[ext_resource type="Script" path="res://components/lifetime_component.gd" id="3_life"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_bullet"]
+radius = 0.08
+height = 0.7
+radial_segments = 8
+rings = 2
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_hit"]
+radius = 0.18
+
+[node name="EnemyProjectile" type="Node3D"]
+process_mode = 1
+script = ExtResource("1_proj")
+
+[node name="Visual" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("CapsuleMesh_bullet")
+
+[node name="HitboxComponent" type="Area3D" parent="."]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("2_hitbox")
+single_hit = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitboxComponent"]
+shape = SubResource("SphereShape3D_hit")
+
+[node name="LifetimeComponent" type="Node" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("3_life")
+target = NodePath("..")
+lifetime = 4.0

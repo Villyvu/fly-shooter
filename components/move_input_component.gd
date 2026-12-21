@@ -1,37 +1,30 @@
 class_name MoveInputComponent
 extends Node
-## Turns keyboard and touch into one direction vector (length 0..1).
+## Turns WASD / arrow keys into a direction on the ground, relative to where
+## the camera looks. "Forward" always means "into the screen".
 ##
 ## The player asks "which way?" and does not care where the answer came from.
-## Want gamepad or tilt controls later? Change only this file.
-## Mouse clicks count as touches (Project Settings > emulate_touch_from_mouse).
-##
-## Touch: the ship flies toward a point a little ABOVE your finger, so your
-## finger never covers the ship.
+## Want gamepad sticks later? Add them to the input actions or change only
+## this file.
 
-@export var body: Node2D
-## How far (px) from the target point the ship reaches full speed. Smaller = snappier.
-@export var touch_full_speed_distance: float = 40.0
-## The ship aims for this offset from the finger (negative y = above it).
-@export var touch_offset := Vector2(0, -90)
-
-var _touching := false
-var _touch_position := Vector2.ZERO
+## Usually the camera rig. Its facing decides what "forward" means.
+## Leave empty for world axes (forward = -Z).
+@export var reference: Node3D
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch:
-		_touching = event.pressed
-		_touch_position = event.position
-	elif event is InputEventScreenDrag:
-		_touch_position = event.position
+## World-space direction on the XZ plane, length 0..1.
+func get_direction() -> Vector3:
+	var input := Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
+	var basis := reference.global_basis if reference else Basis.IDENTITY
+	return to_world(input, basis)
 
 
-func get_direction() -> Vector2:
-	var keys := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
-	if keys != Vector2.ZERO or not _touching or body == null:
-		return keys
-	# Touch positions are in screen space; convert to the body's canvas space.
-	var finger := body.get_canvas_transform().affine_inverse() * _touch_position
-	var to_target := finger + touch_offset - body.global_position
-	return (to_target / touch_full_speed_distance).limit_length(1.0)
+## Pure maths, split out so it can be tested without input or a scene.
+## input.x = right, input.y = back (that is how Input.get_vector() works).
+static func to_world(input: Vector2, basis: Basis) -> Vector3:
+	var forward := -basis.z
+	forward.y = 0.0
+	var right := basis.x
+	right.y = 0.0
+	var direction := right.normalized() * input.x - forward.normalized() * input.y
+	return direction.limit_length(1.0)

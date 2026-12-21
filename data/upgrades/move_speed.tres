@@ -8,5 +8,5 @@ display_name = "Speed up"
 icon_text = "S"
 color = Color(0.6, 0.6, 1, 1)
 drop_weight = 1.5
-extra_speed = 40.0
-max_speed = 600.0
+extra_speed = 0.8
+max_speed = 12.0

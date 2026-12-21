@@ -10,6 +10,6 @@ func _ready() -> void:
 	EventBus.enemy_died.connect(_on_enemy_died)
 
 
-func _on_enemy_died(score_value: int, _at_position: Vector2) -> void:
+func _on_enemy_died(score_value: int, _at_position: Vector3) -> void:
 	score += score_value
 	EventBus.score_changed.emit(score)

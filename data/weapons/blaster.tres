@@ -11,5 +11,5 @@ projectiles_per_shot = 1
 fan_degrees = 9.0
 spread_degrees = 1.5
 damage_multiplier = 1.0
-projectile_speed = 900.0
+projectile_speed = 45.0
 projectile_scale = 1.0

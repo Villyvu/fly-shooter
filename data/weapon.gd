@@ -12,13 +12,14 @@ extends Resource
 @export var shots_per_second: float = 4.0
 ## Bullets fired at once. More than one fans out evenly around the aim direction.
 @export var projectiles_per_shot: int = 1
-## Angle between neighbouring bullets in a fan.
+## Angle between neighbouring bullets in a fan (they fan out sideways).
 @export var fan_degrees: float = 9.0
-## Random wobble added to every bullet.
+## Random wobble added to every bullet, in every direction.
 @export var spread_degrees: float = 1.5
 ## Multiplies the ship's damage stat. 3 = this gun hits three times as hard.
 @export var damage_multiplier: float = 1.0
-@export var projectile_speed: float = 900.0
+## Metres per second.
+@export var projectile_speed: float = 45.0
 ## Bigger bullets are easier to land (their hitbox grows too).
 @export var projectile_scale: float = 1.0
 

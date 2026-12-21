@@ -17,56 +17,254 @@
 [ext_resource type="Resource" path="res://data/upgrades/move_speed.tres" id="15_speed"]
 [ext_resource type="Resource" path="res://data/upgrades/damage.tres" id="16_damage"]
 [ext_resource type="Resource" path="res://data/upgrades/repair.tres" id="17_repair"]
-[ext_resource type="Script" path="res://entities/background/starfield.gd" id="18_stars"]
+[ext_resource type="Shader" path="res://entities/arena/grid_floor.gdshader" id="18_grid"]
 [ext_resource type="Resource" path="res://data/upgrades/power_spread.tres" id="19_spread"]
 [ext_resource type="Resource" path="res://data/upgrades/power_rapid.tres" id="20_rapid"]
 [ext_resource type="Resource" path="res://data/upgrades/power_heavy.tres" id="21_heavy"]
 [ext_resource type="Script" path="res://systems/difficulty_director.gd" id="22_difficulty"]
+[ext_resource type="Resource" path="res://data/enemies/spitter.tres" id="23_spitter"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_v"]
-size = Vector2(40, 1400)
+[sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
+sky_top_color = Color(0.12, 0.16, 0.3, 1)
+sky_horizon_color = Color(0.45, 0.42, 0.55, 1)
+ground_bottom_color = Color(0.05, 0.05, 0.08, 1)
+ground_horizon_color = Color(0.45, 0.42, 0.55, 1)
 
-[node name="Main" type="Node2D"]
+[sub_resource type="Sky" id="Sky_1"]
+sky_material = SubResource("Sky_mat")
+
+[sub_resource type="Environment" id="Env_1"]
+background_mode = 2
+sky = SubResource("Sky_1")
+ambient_light_source = 3
+ambient_light_energy = 0.5
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.3, 0.3, 0.42, 1)
+fog_density = 0.008
+
+[sub_resource type="ShaderMaterial" id="Mat_floor"]
+render_priority = 0
+shader = ExtResource("18_grid")
+
+[sub_resource type="BoxMesh" id="Mesh_floor"]
+size = Vector3(42, 1, 42)
+
+[sub_resource type="BoxShape3D" id="Shape_floor"]
+size = Vector3(42, 1, 42)
+
+[sub_resource type="StandardMaterial3D" id="Mat_wall"]
+albedo_color = Color(0.3, 0.35, 0.5, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_cover"]
+albedo_color = Color(0.42, 0.38, 0.34, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="Mesh_0"]
+size = Vector3(42.0, 3, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(42.0, 3, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_1"]
+size = Vector3(1, 3, 40.0)
+
+[sub_resource type="BoxShape3D" id="Shape_1"]
+size = Vector3(1, 3, 40.0)
+
+[sub_resource type="BoxMesh" id="Mesh_2"]
+size = Vector3(2, 4, 2)
+
+[sub_resource type="BoxShape3D" id="Shape_2"]
+size = Vector3(2, 4, 2)
+
+[sub_resource type="BoxMesh" id="Mesh_3"]
+size = Vector3(6, 1.2, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(6, 1.2, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_4"]
+size = Vector3(1, 1.2, 6)
+
+[sub_resource type="BoxShape3D" id="Shape_4"]
+size = Vector3(1, 1.2, 6)
+
+[sub_resource type="BoxMesh" id="Mesh_5"]
+size = Vector3(1.2, 1.2, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_5"]
+size = Vector3(1.2, 1.2, 1.2)
+
+[node name="Main" type="Node3D"]
 process_mode = 3
 script = ExtResource("1_main")
 
-[node name="World" type="Node2D" parent="."]
+[node name="World" type="Node3D" parent="."]
 process_mode = 1
 
-[node name="Starfield" type="Node2D" parent="World"]
-script = ExtResource("18_stars")
+[node name="WorldEnvironment" type="WorldEnvironment" parent="World"]
+environment = SubResource("Env_1")
 
-[node name="Arena" type="StaticBody2D" parent="World"]
+[node name="Sun" type="DirectionalLight3D" parent="World"]
+transform = Transform3D(0.8660254, -0.3535534, 0.3535534, 0, 0.7071068, 0.7071068, -0.5, -0.6123724, 0.6123724, 0, 10, 0)
+light_energy = 1.1
+shadow_enabled = true
+directional_shadow_max_distance = 60.0
+
+[node name="Arena" type="StaticBody3D" parent="World"]
 collision_layer = 1
 collision_mask = 0
 
-[node name="Left" type="CollisionShape2D" parent="World/Arena"]
-position = Vector2(-20, 480)
-shape = SubResource("RectangleShape2D_v")
+[node name="Floor" type="MeshInstance3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+mesh = SubResource("Mesh_floor")
+surface_material_override/0 = SubResource("Mat_floor")
 
-[node name="Right" type="CollisionShape2D" parent="World/Arena"]
-position = Vector2(560, 480)
-shape = SubResource("RectangleShape2D_v")
+[node name="FloorShape" type="CollisionShape3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("Shape_floor")
 
-[node name="Border" type="Line2D" parent="World/Arena"]
-points = PackedVector2Array(2, 2, 538, 2, 538, 958, 2, 958)
-closed = true
-width = 4.0
-default_color = Color(0.3, 0.35, 0.5, 1)
+[node name="WallNorth" type="MeshInstance3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -20.5)
+mesh = SubResource("Mesh_0")
+surface_material_override/0 = SubResource("Mat_wall")
+
+[node name="WallNorthShape" type="CollisionShape3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -20.5)
+shape = SubResource("Shape_0")
+
+[node name="WallSouth" type="MeshInstance3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 20.5)
+mesh = SubResource("Mesh_0")
+surface_material_override/0 = SubResource("Mat_wall")
+
+[node name="WallSouthShape" type="CollisionShape3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 20.5)
+shape = SubResource("Shape_0")
+
+[node name="WallWest" type="MeshInstance3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 1.5, 0)
+mesh = SubResource("Mesh_1")
+surface_material_override/0 = SubResource("Mat_wall")
+
+[node name="WallWestShape" type="CollisionShape3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 1.5, 0)
+shape = SubResource("Shape_1")
+
+[node name="WallEast" type="MeshInstance3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 1.5, 0)
+mesh = SubResource("Mesh_1")
+surface_material_override/0 = SubResource("Mat_wall")
+
+[node name="WallEastShape" type="CollisionShape3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 1.5, 0)
+shape = SubResource("Shape_1")
+
+[node name="Pillar1" type="MeshInstance3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2, -8)
+mesh = SubResource("Mesh_2")
+surface_material_override/0 = SubResource("Mat_cover")
+
+[node name="Pillar1Shape" type="CollisionShape3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2, -8)
+shape = SubResource("Shape_2")
+
+[node name="Pillar2" type="MeshInstance3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, -8)
+mesh = SubResource("Mesh_2")
+surface_material_override/0 = SubResource("Mat_cover")
+
+[node name="Pillar2Shape" type="CollisionShape3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, -8)
+shape = SubResource("Shape_2")
+
+[node name="Pillar3" type="MeshInstance3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2, 8)
+mesh = SubResource("Mesh_2")
+surface_material_override/0 = SubResource("Mat_cover")
+
+[node name="Pillar3Shape" type="CollisionShape3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2, 8)
+shape = SubResource("Shape_2")
+
+[node name="Pillar4" type="MeshInstance3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 8)
+mesh = SubResource("Mesh_2")
+surface_material_override/0 = SubResource("Mat_cover")
+
+[node name="Pillar4Shape" type="CollisionShape3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 8)
+shape = SubResource("Shape_2")
+
+[node name="LowWall1" type="MeshInstance3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -13)
+mesh = SubResource("Mesh_3")
+surface_material_override/0 = SubResource("Mat_cover")
+
+[node name="LowWall1Shape" type="CollisionShape3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -13)
+shape = SubResource("Shape_3")
+
+[node name="LowWall2" type="MeshInstance3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 13)
+mesh = SubResource("Mesh_3")
+surface_material_override/0 = SubResource("Mat_cover")
+
+[node name="LowWall2Shape" type="CollisionShape3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 13)
+shape = SubResource("Shape_3")
+
+[node name="LowWall3" type="MeshInstance3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0.6, 0)
+mesh = SubResource("Mesh_4")
+surface_material_override/0 = SubResource("Mat_cover")
+
+[node name="LowWall3Shape" type="CollisionShape3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0.6, 0)
+shape = SubResource("Shape_4")
+
+[node name="LowWall4" type="MeshInstance3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0.6, 0)
+mesh = SubResource("Mesh_4")
+surface_material_override/0 = SubResource("Mat_cover")
+
+[node name="LowWall4Shape" type="CollisionShape3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0.6, 0)
+shape = SubResource("Shape_4")
+
+[node name="Crate1" type="MeshInstance3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.6, -3)
+mesh = SubResource("Mesh_5")
+surface_material_override/0 = SubResource("Mat_cover")
+
+[node name="Crate1Shape" type="CollisionShape3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.6, -3)
+shape = SubResource("Shape_5")
+
+[node name="Crate2" type="MeshInstance3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.6, 3.5)
+mesh = SubResource("Mesh_5")
+surface_material_override/0 = SubResource("Mat_cover")
+
+[node name="Crate2Shape" type="CollisionShape3D" parent="World/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.6, 3.5)
+shape = SubResource("Shape_5")
 
 [node name="Player" parent="World" instance=ExtResource("2_player")]
-position = Vector2(270, 870)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
 
 [node name="DifficultyDirector" type="Node" parent="World"]
 script = ExtResource("22_difficulty")
 
-[node name="EnemySpawner" type="Node2D" parent="World" node_paths=PackedStringArray("difficulty")]
+[node name="EnemySpawner" type="Node3D" parent="World" node_paths=PackedStringArray("difficulty")]
 script = ExtResource("3_spawner")
 difficulty = NodePath("../DifficultyDirector")
 enemy_scene = ExtResource("4_enemy")
-enemy_types = Array[ExtResource("10_stats")]([ExtResource("5_slime"), ExtResource("5_slime"), ExtResource("6_runner"), ExtResource("7_brute")])
+enemy_types = Array[ExtResource("10_stats")]([ExtResource("5_slime"), ExtResource("5_slime"), ExtResource("6_runner"), ExtResource("23_spitter"), ExtResource("7_brute")])
 
-[node name="UpgradeDropper" type="Node2D" parent="World"]
+[node name="UpgradeDropper" type="Node3D" parent="World"]
 script = ExtResource("11_dropper")
 drop_chance = 0.2
 pickup_scene = ExtResource("12_pickup")

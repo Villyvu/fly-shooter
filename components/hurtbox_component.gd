@@ -1,5 +1,5 @@
 class_name HurtboxComponent
-extends Area2D
+extends Area3D
 ## The part of something that RECEIVES damage. Forwards hits to a HealthComponent.
 ##
 ## Set collision_mask to the layer of the attacks that should hurt this thing

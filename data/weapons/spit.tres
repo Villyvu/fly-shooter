@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Weapon" format=3]
+
+[ext_resource type="Script" path="res://data/weapon.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Spit"
+color = Color(0.75, 0.4, 1, 1)
+shots_per_second = 0.6
+projectiles_per_shot = 1
+fan_degrees = 0.0
+spread_degrees = 3.0
+damage_multiplier = 1.0
+projectile_speed = 14.0
+projectile_scale = 1.6
