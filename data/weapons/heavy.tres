@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Weapon" format=3]
+
+[ext_resource type="Script" path="res://data/weapon.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Heavy cannon"
+color = Color(1, 0.45, 0.85, 1)
+shots_per_second = 2.0
+projectiles_per_shot = 1
+fan_degrees = 0.0
+spread_degrees = 0.0
+damage_multiplier = 4.0
+projectile_speed = 650.0
+projectile_scale = 2.6

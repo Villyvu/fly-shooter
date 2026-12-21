@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Weapon" format=3]
+
+[ext_resource type="Script" path="res://data/weapon.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Blaster"
+color = Color(0.7, 0.95, 1, 1)
+shots_per_second = 4.0
+projectiles_per_shot = 1
+fan_degrees = 9.0
+spread_degrees = 1.5
+damage_multiplier = 1.0
+projectile_speed = 900.0
+projectile_scale = 1.0

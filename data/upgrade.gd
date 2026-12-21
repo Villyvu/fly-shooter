@@ -2,6 +2,9 @@ class_name Upgrade
 extends Resource
 ## Base class for everything a pickup can do to the ship.
 ##
+## Two families share it: permanent stat ups (damage, fire rate, move speed,
+## repair) and temporary weapon power-ups (WeaponPowerUp).
+##
 ## This is the "strategy" pattern built on Resources: every upgrade type is a
 ## small subclass that overrides apply(). The pickup, the collector and the
 ## dropper only ever talk to this base class, so adding a new upgrade (shield,
@@ -21,6 +24,11 @@ extends Resource
 ## Changes `target` (the ship). Override in subclasses.
 func apply(_target: Node) -> void:
 	pass
+
+
+## True for effects that wear off (power-ups). Pickups draw these differently.
+func is_temporary() -> bool:
+	return false
 
 
 ## Helper for subclasses: the first direct child of `target` using `script`,

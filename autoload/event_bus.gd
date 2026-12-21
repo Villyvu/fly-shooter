@@ -21,3 +21,9 @@ signal player_died
 
 ## The player picked up an upgrade (already applied). Emitted by Player.
 signal upgrade_collected(upgrade: Upgrade)
+
+## The player's weapon changed. duration = seconds it lasts, 0 = default weapon.
+signal weapon_changed(weapon: Weapon, duration: float)
+
+## The game got harder. Emitted by DifficultyDirector.
+signal difficulty_changed(level: int)

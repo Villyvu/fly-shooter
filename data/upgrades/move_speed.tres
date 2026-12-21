@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MoveSpeedUpgrade" format=3]
+
+[ext_resource type="Script" path="res://data/upgrades/types/move_speed_upgrade.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Speed up"
+icon_text = "S"
+color = Color(0.6, 0.6, 1, 1)
+drop_weight = 1.5
+extra_speed = 40.0
+max_speed = 600.0
