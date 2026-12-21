@@ -1,48 +1,62 @@
 class_name Player
 extends CharacterBody2D
-## The player wires components together and owns the order of updates.
+## The player's ship. It wires components together and owns the order of updates.
 ## Movement rules per situation live in the state scripts under states/.
+##
+## Vertical-shooter rules: the ship stays on one horizontal line near the bottom
+## of the screen, only moves left/right, and fires straight up automatically.
 
-@export var dash_speed: float = 750.0
-@export var dash_duration: float = 0.16
+@export var dash_speed: float = 900.0
+@export var dash_duration: float = 0.14
 @export var dash_cooldown: float = 0.6
 
 var _dash_cooldown_left := 0.0
+## The ship's fixed height on screen, taken from where it is placed in main.tscn.
+var _lane_y := 0.0
+## Last direction we moved in (-1 or 1), so a dash with no input still has a direction.
+var _facing_x := 1.0
 
 @onready var visual: Node2D = $Visual
 @onready var velocity_component: VelocityComponent = $VelocityComponent
 @onready var health_component: HealthComponent = $HealthComponent
 @onready var hurtbox: HurtboxComponent = $HurtboxComponent
 @onready var shooter: ShooterComponent = $ShooterComponent
+@onready var input_component: HorizontalInputComponent = $HorizontalInputComponent
+@onready var pickup_collector: PickupCollectorComponent = $PickupCollectorComponent
+@onready var muzzle: Marker2D = $Muzzle
 @onready var state_machine: StateMachine = $StateMachine
 
 
 func _ready() -> void:
 	add_to_group(&"player")
+	_lane_y = global_position.y
 	health_component.health_changed.connect(_on_health_changed)
 	health_component.died.connect(_on_died)
+	pickup_collector.collected.connect(_on_upgrade_collected)
 	# Deferred so listeners further down the tree (the HUD) are ready first.
 	_on_health_changed.call_deferred(health_component.current_health, health_component.max_health)
 
 
 func _physics_process(delta: float) -> void:
 	_dash_cooldown_left = maxf(_dash_cooldown_left - delta, 0.0)
-	var aim := get_aim_direction()
-	visual.rotation = aim.angle()
-	if Input.is_action_pressed(&"shoot"):
-		shooter.try_shoot(global_position, aim)
+	shooter.try_shoot(muzzle.global_position, Vector2.UP)
 	# 1) let the current state decide the velocity, 2) then move. Explicit order.
 	state_machine.physics_update(delta)
 	velocity_component.move(self)
+	# Stay on our line even if something pushed us.
+	global_position.y = _lane_y
 
 
 func get_input_direction() -> Vector2:
-	return Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	var axis := input_component.get_axis()
+	if axis != 0.0:
+		_facing_x = signf(axis)
+	return Vector2(axis, 0.0)
 
 
-func get_aim_direction() -> Vector2:
-	var to_mouse := get_global_mouse_position() - global_position
-	return to_mouse.normalized() if to_mouse.length() > 1.0 else Vector2.RIGHT
+func get_dash_direction() -> Vector2:
+	var direction := get_input_direction()
+	return Vector2(signf(direction.x), 0.0) if direction.x != 0.0 else Vector2(_facing_x, 0.0)
 
 
 func can_dash() -> bool:
@@ -58,8 +72,15 @@ func _on_health_changed(current: int, maximum: int) -> void:
 	EventBus.player_health_changed.emit(current, maximum)
 
 
+func _on_upgrade_collected(upgrade: Upgrade) -> void:
+	# The upgrade knows what it changes; the ship only hands itself over.
+	upgrade.apply(self)
+	EventBus.upgrade_collected.emit(upgrade)
+
+
 func _on_died() -> void:
 	set_physics_process(false)
 	hurtbox.set_deferred(&"monitoring", false)
+	pickup_collector.set_deferred(&"monitoring", false)
 	visual.hide()
 	EventBus.player_died.emit()

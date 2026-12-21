@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="DamageUpgrade" format=3]
+
+[ext_resource type="Script" path="res://data/upgrades/types/damage_upgrade.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Damage up"
+icon_text = "D"
+color = Color(1, 0.4, 0.4, 1)
+drop_weight = 1.5
+extra_damage = 1
+max_damage = 5

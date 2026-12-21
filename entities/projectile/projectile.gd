@@ -5,13 +5,16 @@ extends Node2D
 @export var speed: float = 900.0
 @export var lifetime: float = 1.2
 
-var direction := Vector2.RIGHT
+var direction := Vector2.UP
+## Set by whoever fires it (ShooterComponent) before it enters the tree.
+var damage := 1
 
 @onready var hitbox: HitboxComponent = $HitboxComponent
 
 
 func _ready() -> void:
 	rotation = direction.angle()
+	hitbox.damage = damage
 	hitbox.hit_landed.connect(_on_hit_landed)
 
 

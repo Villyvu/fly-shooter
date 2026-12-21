@@ -11,10 +11,7 @@ func _ready() -> void:
 
 
 func enter() -> void:
-	var direction := player.get_input_direction()
-	if direction == Vector2.ZERO:
-		direction = player.get_aim_direction()
-	player.velocity_component.velocity = direction.normalized() * player.dash_speed
+	player.velocity_component.velocity = player.get_dash_direction() * player.dash_speed
 	player.hurtbox.invulnerable = true
 	player.visual.modulate.a = 0.45
 	_time_left = player.dash_duration

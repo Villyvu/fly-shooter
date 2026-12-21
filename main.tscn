@@ -10,12 +10,17 @@
 [ext_resource type="Script" path="res://systems/score_keeper.gd" id="8_score"]
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="9_hud"]
 [ext_resource type="Script" path="res://data/enemy_stats.gd" id="10_stats"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_h"]
-size = Vector2(1360, 40)
+[ext_resource type="Script" path="res://systems/upgrade_dropper.gd" id="11_dropper"]
+[ext_resource type="PackedScene" path="res://entities/pickup/pickup.tscn" id="12_pickup"]
+[ext_resource type="Script" path="res://data/upgrade.gd" id="13_upgrade"]
+[ext_resource type="Resource" path="res://data/upgrades/fire_rate.tres" id="14_fire"]
+[ext_resource type="Resource" path="res://data/upgrades/multi_shot.tres" id="15_multi"]
+[ext_resource type="Resource" path="res://data/upgrades/damage.tres" id="16_damage"]
+[ext_resource type="Resource" path="res://data/upgrades/repair.tres" id="17_repair"]
+[ext_resource type="Script" path="res://entities/background/starfield.gd" id="18_stars"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_v"]
-size = Vector2(40, 800)
+size = Vector2(40, 1400)
 
 [node name="Main" type="Node2D"]
 process_mode = 3
@@ -24,39 +29,39 @@ script = ExtResource("1_main")
 [node name="World" type="Node2D" parent="."]
 process_mode = 1
 
+[node name="Starfield" type="Node2D" parent="World"]
+script = ExtResource("18_stars")
+
 [node name="Arena" type="StaticBody2D" parent="World"]
 collision_layer = 1
 collision_mask = 0
 
-[node name="Top" type="CollisionShape2D" parent="World/Arena"]
-position = Vector2(640, -20)
-shape = SubResource("RectangleShape2D_h")
-
-[node name="Bottom" type="CollisionShape2D" parent="World/Arena"]
-position = Vector2(640, 740)
-shape = SubResource("RectangleShape2D_h")
-
 [node name="Left" type="CollisionShape2D" parent="World/Arena"]
-position = Vector2(-20, 360)
+position = Vector2(-20, 480)
 shape = SubResource("RectangleShape2D_v")
 
 [node name="Right" type="CollisionShape2D" parent="World/Arena"]
-position = Vector2(1300, 360)
+position = Vector2(560, 480)
 shape = SubResource("RectangleShape2D_v")
 
 [node name="Border" type="Line2D" parent="World/Arena"]
-points = PackedVector2Array(2, 2, 1278, 2, 1278, 718, 2, 718)
+points = PackedVector2Array(2, 2, 538, 2, 538, 958, 2, 958)
 closed = true
 width = 4.0
 default_color = Color(0.3, 0.35, 0.5, 1)
 
 [node name="Player" parent="World" instance=ExtResource("2_player")]
-position = Vector2(640, 360)
+position = Vector2(270, 870)
 
 [node name="EnemySpawner" type="Node2D" parent="World"]
 script = ExtResource("3_spawner")
 enemy_scene = ExtResource("4_enemy")
 enemy_types = Array[ExtResource("10_stats")]([ExtResource("5_slime"), ExtResource("5_slime"), ExtResource("6_runner"), ExtResource("7_brute")])
+
+[node name="UpgradeDropper" type="Node2D" parent="World"]
+script = ExtResource("11_dropper")
+pickup_scene = ExtResource("12_pickup")
+upgrades = Array[ExtResource("13_upgrade")]([ExtResource("14_fire"), ExtResource("15_multi"), ExtResource("16_damage"), ExtResource("17_repair")])
 
 [node name="ScoreKeeper" type="Node" parent="World"]
 script = ExtResource("8_score")
