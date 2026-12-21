@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/enemy/enemy.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://data/enemies/slime.tres" id="2_slime"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="3_hp"]
+[ext_resource type="Script" path="res://components/velocity_component.gd" id="4_vel"]
+[ext_resource type="Script" path="res://components/chase_component.gd" id="5_chase"]
+[ext_resource type="Script" path="res://components/hurtbox_component.gd" id="6_hurt"]
+[ext_resource type="Script" path="res://components/hitbox_component.gd" id="7_hit"]
+[ext_resource type="Script" path="res://components/hit_flash_component.gd" id="8_flash"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 12.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_area"]
+radius = 14.0
+
+[node name="Enemy" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 5
+motion_mode = 1
+script = ExtResource("1_enemy")
+stats = ExtResource("2_slime")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Body" type="Polygon2D" parent="Visual"]
+color = Color(0.45, 0.9, 0.45, 1)
+polygon = PackedVector2Array(14, 0, 10, 10, 0, 14, -10, 10, -14, 0, -10, -10, 0, -14, 10, -10)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("3_hp")
+
+[node name="VelocityComponent" type="Node" parent="."]
+script = ExtResource("4_vel")
+max_speed = 110.0
+acceleration = 500.0
+
+[node name="ChaseComponent" type="Node" parent="." node_paths=PackedStringArray("velocity_component", "body")]
+script = ExtResource("5_chase")
+velocity_component = NodePath("../VelocityComponent")
+body = NodePath("..")
+
+[node name="HurtboxComponent" type="Area2D" parent="." node_paths=PackedStringArray("health_component")]
+collision_layer = 0
+collision_mask = 8
+script = ExtResource("6_hurt")
+health_component = NodePath("../HealthComponent")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtboxComponent"]
+shape = SubResource("CircleShape2D_area")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("7_hit")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+shape = SubResource("CircleShape2D_area")
+
+[node name="HitFlashComponent" type="Node" parent="." node_paths=PackedStringArray("health_component", "target")]
+script = ExtResource("8_flash")
+health_component = NodePath("../HealthComponent")
+target = NodePath("../Visual/Body")

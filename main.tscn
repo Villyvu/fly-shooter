@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://systems/enemy_spawner.gd" id="3_spawner"]
+[ext_resource type="PackedScene" path="res://entities/enemy/enemy.tscn" id="4_enemy"]
+[ext_resource type="Resource" path="res://data/enemies/slime.tres" id="5_slime"]
+[ext_resource type="Resource" path="res://data/enemies/runner.tres" id="6_runner"]
+[ext_resource type="Resource" path="res://data/enemies/brute.tres" id="7_brute"]
+[ext_resource type="Script" path="res://systems/score_keeper.gd" id="8_score"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="9_hud"]
+[ext_resource type="Script" path="res://data/enemy_stats.gd" id="10_stats"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h"]
+size = Vector2(1360, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_v"]
+size = Vector2(40, 800)
+
+[node name="Main" type="Node2D"]
+process_mode = 3
+script = ExtResource("1_main")
+
+[node name="World" type="Node2D" parent="."]
+process_mode = 1
+
+[node name="Arena" type="StaticBody2D" parent="World"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Top" type="CollisionShape2D" parent="World/Arena"]
+position = Vector2(640, -20)
+shape = SubResource("RectangleShape2D_h")
+
+[node name="Bottom" type="CollisionShape2D" parent="World/Arena"]
+position = Vector2(640, 740)
+shape = SubResource("RectangleShape2D_h")
+
+[node name="Left" type="CollisionShape2D" parent="World/Arena"]
+position = Vector2(-20, 360)
+shape = SubResource("RectangleShape2D_v")
+
+[node name="Right" type="CollisionShape2D" parent="World/Arena"]
+position = Vector2(1300, 360)
+shape = SubResource("RectangleShape2D_v")
+
+[node name="Border" type="Line2D" parent="World/Arena"]
+points = PackedVector2Array(2, 2, 1278, 2, 1278, 718, 2, 718)
+closed = true
+width = 4.0
+default_color = Color(0.3, 0.35, 0.5, 1)
+
+[node name="Player" parent="World" instance=ExtResource("2_player")]
+position = Vector2(640, 360)
+
+[node name="EnemySpawner" type="Node2D" parent="World"]
+script = ExtResource("3_spawner")
+enemy_scene = ExtResource("4_enemy")
+enemy_types = Array[ExtResource("10_stats")]([ExtResource("5_slime"), ExtResource("5_slime"), ExtResource("6_runner"), ExtResource("7_brute")])
+
+[node name="ScoreKeeper" type="Node" parent="World"]
+script = ExtResource("8_score")
+
+[node name="HUD" parent="." instance=ExtResource("9_hud")]
