@@ -6,30 +6,51 @@
 script = ExtResource("1_hud")
 
 [node name="Margin" type="MarginContainer" parent="."]
-offset_right = 400.0
-offset_bottom = 100.0
+offset_right = 540.0
+offset_bottom = 120.0
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
 
 [node name="VBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
 
-[node name="ScoreLabel" type="Label" parent="Margin/VBox"]
+[node name="Top" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+
+[node name="ScoreLabel" type="Label" parent="Margin/VBox/Top"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 24
 text = "Score: 0"
 
-[node name="HealthLabel" type="Label" parent="Margin/VBox"]
+[node name="HealthLabel" type="Label" parent="Margin/VBox/Top"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "HP:"
+horizontal_alignment = 2
 
 [node name="HelpLabel" type="Label" parent="Margin/VBox"]
 layout_mode = 2
 modulate = Color(1, 1, 1, 0.5)
-text = "WASD move · Mouse aim + hold left click shoot · Space dash"
+text = "Drag or A/D to move · auto-fire · Space dash"
+
+[node name="UpgradeLabel" type="Label" parent="."]
+unique_name_in_owner = true
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 32
+text = "Upgrade!"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="GameOverLabel" type="Label" parent="."]
 unique_name_in_owner = true
@@ -38,8 +59,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 44
 text = "GAME OVER
-Press R to restart"
+Tap or press R
+to restart"
 horizontal_alignment = 1
 vertical_alignment = 1

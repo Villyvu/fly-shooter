@@ -26,7 +26,7 @@ func _physics_process(delta: float) -> void:
 	if _iframes_left > 0.0:
 		_iframes_left -= delta
 		return
-	if invulnerable:
+	if invulnerable or not monitoring:
 		return
 	for area in get_overlapping_areas():
 		var hitbox := area as HitboxComponent

@@ -18,3 +18,6 @@ signal player_health_changed(current: int, maximum: int)
 
 ## The player ran out of health.
 signal player_died
+
+## The player picked up an upgrade (already applied). Emitted by Player.
+signal upgrade_collected(upgrade: Upgrade)

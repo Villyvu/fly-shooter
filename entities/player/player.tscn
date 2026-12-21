@@ -11,12 +11,17 @@
 [ext_resource type="Script" path="res://entities/player/states/idle_state.gd" id="9_idle"]
 [ext_resource type="Script" path="res://entities/player/states/move_state.gd" id="10_move"]
 [ext_resource type="Script" path="res://entities/player/states/dash_state.gd" id="11_dash"]
+[ext_resource type="Script" path="res://components/horizontal_input_component.gd" id="12_input"]
+[ext_resource type="Script" path="res://components/pickup_collector_component.gd" id="13_collect"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 11.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_hurt"]
 radius = 9.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_collect"]
+radius = 26.0
 
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 2
@@ -28,15 +33,15 @@ script = ExtResource("1_player")
 
 [node name="Body" type="Polygon2D" parent="Visual"]
 color = Color(0.35, 0.8, 1, 1)
-polygon = PackedVector2Array(16, 0, -10, 11, -5, 0, -10, -11)
+polygon = PackedVector2Array(0, -18, 12, 12, 0, 6, -12, 12)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_body")
 
 [node name="VelocityComponent" type="Node" parent="."]
 script = ExtResource("2_vel")
-max_speed = 280.0
-acceleration = 2400.0
+max_speed = 380.0
+acceleration = 3200.0
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("3_hp")
@@ -60,6 +65,21 @@ projectile_scene = ExtResource("6_proj")
 script = ExtResource("7_flash")
 health_component = NodePath("../HealthComponent")
 target = NodePath("../Visual/Body")
+
+[node name="Muzzle" type="Marker2D" parent="."]
+position = Vector2(0, -20)
+
+[node name="HorizontalInputComponent" type="Node" parent="." node_paths=PackedStringArray("body")]
+script = ExtResource("12_input")
+body = NodePath("..")
+
+[node name="PickupCollectorComponent" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 32
+script = ExtResource("13_collect")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PickupCollectorComponent"]
+shape = SubResource("CircleShape2D_collect")
 
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
 script = ExtResource("8_sm")

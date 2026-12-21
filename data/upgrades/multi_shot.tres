@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MultiShotUpgrade" format=3]
+
+[ext_resource type="Script" path="res://data/upgrades/types/multi_shot_upgrade.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Extra bullet"
+icon_text = "M"
+color = Color(0.4, 0.85, 1, 1)
+drop_weight = 2.0
+extra_projectiles = 1
+max_projectiles = 7

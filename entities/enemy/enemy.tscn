@@ -4,10 +4,11 @@
 [ext_resource type="Resource" path="res://data/enemies/slime.tres" id="2_slime"]
 [ext_resource type="Script" path="res://components/health_component.gd" id="3_hp"]
 [ext_resource type="Script" path="res://components/velocity_component.gd" id="4_vel"]
-[ext_resource type="Script" path="res://components/chase_component.gd" id="5_chase"]
+[ext_resource type="Script" path="res://components/dive_component.gd" id="5_dive"]
 [ext_resource type="Script" path="res://components/hurtbox_component.gd" id="6_hurt"]
 [ext_resource type="Script" path="res://components/hitbox_component.gd" id="7_hit"]
 [ext_resource type="Script" path="res://components/hit_flash_component.gd" id="8_flash"]
+[ext_resource type="Script" path="res://components/despawn_offscreen_component.gd" id="9_despawn"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 12.0
@@ -39,8 +40,8 @@ script = ExtResource("4_vel")
 max_speed = 110.0
 acceleration = 500.0
 
-[node name="ChaseComponent" type="Node" parent="." node_paths=PackedStringArray("velocity_component", "body")]
-script = ExtResource("5_chase")
+[node name="DiveComponent" type="Node" parent="." node_paths=PackedStringArray("velocity_component", "body")]
+script = ExtResource("5_dive")
 velocity_component = NodePath("../VelocityComponent")
 body = NodePath("..")
 
@@ -65,3 +66,7 @@ shape = SubResource("CircleShape2D_area")
 script = ExtResource("8_flash")
 health_component = NodePath("../HealthComponent")
 target = NodePath("../Visual/Body")
+
+[node name="DespawnOffscreenComponent" type="Node" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("9_despawn")
+target = NodePath("..")
