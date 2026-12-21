@@ -2,8 +2,9 @@ class_name MoveSpeedUpgrade
 extends Upgrade
 ## Permanent: the ship flies faster. Works on anything with a VelocityComponent.
 
-@export var extra_speed: float = 40.0
-@export var max_speed: float = 600.0
+## Metres per second added each time.
+@export var extra_speed: float = 0.8
+@export var max_speed: float = 12.0
 
 
 func apply(target: Node) -> void:

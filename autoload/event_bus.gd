@@ -8,7 +8,7 @@ extends Node
 ## global dependency.
 
 ## An enemy was killed. Anyone can react (score, sound, particles, stats...).
-signal enemy_died(score_value: int, at_position: Vector2)
+signal enemy_died(score_value: int, at_position: Vector3)
 
 ## The total score changed. Emitted by ScoreKeeper.
 signal score_changed(new_score: int)

@@ -1,5 +1,5 @@
 class_name PickupCollectorComponent
-extends Area2D
+extends Area3D
 ## Picks up anything on the "pickups" collision layer and announces what it got.
 ##
 ## It doesn't know what an upgrade does. It only passes the Upgrade resource on;
@@ -13,7 +13,7 @@ func _ready() -> void:
 	area_entered.connect(_on_area_entered)
 
 
-func _on_area_entered(area: Area2D) -> void:
+func _on_area_entered(area: Area3D) -> void:
 	var pickup := area as Pickup
 	if pickup and pickup.upgrade and not pickup.is_queued_for_deletion():
 		var upgrade := pickup.upgrade

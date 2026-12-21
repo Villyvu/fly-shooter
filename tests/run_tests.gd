@@ -15,9 +15,11 @@ func _initialize() -> void:
 	test_stats_combine_with_weapon()
 	test_upgrades()
 	test_weapon_power_up()
-	test_screen_clamp()
+	test_spread_direction()
+	test_move_input_is_camera_relative()
 	test_enemy_scaling()
-	test_dive_component()
+	test_chase_component()
+	test_keep_distance_component()
 	print("%d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -51,14 +53,18 @@ func test_health_component() -> void:
 
 func test_velocity_component() -> void:
 	var movement := VelocityComponent.new()
-	movement.max_speed = 100.0
-	movement.acceleration = 1000.0
-	movement.accelerate_in_direction(Vector2.RIGHT, 0.05)
-	check(is_equal_approx(movement.velocity.x, 50.0), "accelerates by acceleration * delta")
-	movement.accelerate_in_direction(Vector2.RIGHT, 1.0)
-	check(is_equal_approx(movement.velocity.length(), 100.0), "speed is capped at max_speed")
+	movement.max_speed = 10.0
+	movement.acceleration = 100.0
+	movement.accelerate_in_direction(Vector3.RIGHT, 0.05)
+	check(is_equal_approx(movement.velocity.x, 5.0), "accelerates by acceleration * delta")
+	movement.accelerate_in_direction(Vector3.RIGHT, 1.0)
+	check(is_equal_approx(movement.get_ground_speed(), 10.0), "speed is capped at max_speed")
+	movement.velocity.y = 3.0
+	movement.accelerate_in_direction(Vector3(0, 1, -1), 1.0)
+	check(is_equal_approx(movement.velocity.y, 3.0), "steering never changes vertical speed (gravity and jumps own it)")
+	check(movement.velocity.z < 0.0 and is_equal_approx(movement.get_ground_speed(), 10.0), "steering uses only the flat part of the direction")
 	movement.decelerate(1.0)
-	check(movement.velocity == Vector2.ZERO, "decelerates to a stop")
+	check(is_zero_approx(movement.get_ground_speed()), "decelerates to a stop")
 	movement.free()
 
 
@@ -171,13 +177,25 @@ func test_weapon_power_up() -> void:
 	ship.free()
 
 
-func test_screen_clamp() -> void:
-	var clamp := ScreenClampComponent.new()
-	clamp.margin = Vector2(10, 20)
-	var area := Rect2(0, 0, 540, 960)
-	check(clamp.clamp_point(Vector2(100, 100), area) == Vector2(100, 100), "points inside are untouched")
-	check(clamp.clamp_point(Vector2(-50, 2000), area) == Vector2(10, 940), "points outside are pulled in by the margin")
-	clamp.free()
+func test_spread_direction() -> void:
+	var forward := Vector3.FORWARD
+	var straight := ShooterComponent.spread_direction(forward, 0.0, 0.0)
+	check(straight.is_equal_approx(forward), "no fan and no wobble flies straight")
+	var right := ShooterComponent.spread_direction(forward, -90.0, 0.0)
+	check(right.is_equal_approx(Vector3.RIGHT), "fan angles turn around the up axis (a flat fan)")
+	var up := ShooterComponent.spread_direction(Vector3.UP, 0.0, 5.0)
+	check(is_equal_approx(up.length(), 1.0), "shooting straight up doesn't break the maths")
+
+
+func test_move_input_is_camera_relative() -> void:
+	var facing_north := Basis.IDENTITY
+	check(MoveInputComponent.to_world(Vector2(0, -1), facing_north).is_equal_approx(Vector3.FORWARD), "W walks away from the camera")
+	check(MoveInputComponent.to_world(Vector2(1, 0), facing_north).is_equal_approx(Vector3.RIGHT), "D walks to the camera's right")
+	var facing_west := Basis(Vector3.UP, PI / 2.0)
+	check(MoveInputComponent.to_world(Vector2(0, -1), facing_west).is_equal_approx(Vector3.LEFT), "turn the camera and W turns with it")
+	var looking_down := Basis(Vector3.RIGHT, -1.2)
+	check(MoveInputComponent.to_world(Vector2(0, -1), looking_down).is_equal_approx(Vector3.FORWARD), "looking down doesn't slow you down")
+	check(is_equal_approx(MoveInputComponent.to_world(Vector2(1, -1), facing_north).length(), 1.0), "diagonals aren't faster")
 
 
 func test_enemy_scaling() -> void:
@@ -192,21 +210,18 @@ func test_enemy_scaling() -> void:
 	check(stats.max_health == 4, "the original stats are left alone")
 
 
-func test_dive_component() -> void:
-	var enemy := Node2D.new()
-	var target := Node2D.new()
-	var dive := DiveComponent.new()
-	dive.body = enemy
-	dive.target = target
-	dive.homing = 0.5
-	dive.homing_range = 100.0
-	enemy.add_child(dive)
+func test_chase_component() -> void:
+	var direction := ChaseComponent.direction_between(Vector3.ZERO, Vector3(0, 5, -10))
+	check(direction.is_equal_approx(Vector3.FORWARD), "chases along the ground, even if the target is up high")
 
-	target.position = Vector2(0, 500)
-	check(dive.get_direction().is_equal_approx(Vector2.DOWN), "dives straight down when target is below")
-	target.position = Vector2(300, 500)
-	var direction := dive.get_direction()
-	check(direction.y > 0.0 and direction.x > 0.0, "steers toward a target on the right while still diving")
-	check(is_equal_approx(direction.x, Vector2(0.5, 1.0).normalized().x), "steering is limited by homing")
-	enemy.free()
-	target.free()
+
+func test_keep_distance_component() -> void:
+	var brain := KeepDistanceComponent.new()
+	brain.preferred_distance = 10.0
+	brain.tolerance = 2.0
+	var me := Vector3.ZERO
+	check(brain.decide(me, Vector3(0, 0, -30)).is_equal_approx(Vector3.FORWARD), "walks closer when far away")
+	check(brain.decide(me, Vector3(0, 0, -3)).is_equal_approx(Vector3.BACK), "backs off when too close")
+	var sideways := brain.decide(me, Vector3(0, 0, -10))
+	check(is_zero_approx(sideways.z) and is_equal_approx(absf(sideways.x), 1.0), "circles around at the preferred distance")
+	brain.free()

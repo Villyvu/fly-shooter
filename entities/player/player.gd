@@ -1,28 +1,32 @@
 class_name Player
-extends CharacterBody2D
-## The player's ship. It wires components together and owns the order of updates.
+extends CharacterBody3D
+## The player's character. It wires components together and owns the order of updates.
 ## Movement rules per situation live in the state scripts under states/.
 ##
-## Vertical-shooter rules: the ship flies freely anywhere on screen (never off
-## it) and fires straight up automatically.
+## Third-person rules: WASD moves relative to the camera, the mouse aims, hold
+## the left mouse button to shoot at whatever is under the crosshair. The body
+## itself never rotates (the camera rig is a child and would spin with it);
+## only Visual turns to face where you aim.
 
-@export var dash_speed: float = 900.0
-@export var dash_duration: float = 0.14
-@export var dash_cooldown: float = 0.6
+@export var dash_speed: float = 18.0
+@export var dash_duration: float = 0.18
+@export var dash_cooldown: float = 0.7
+@export var jump_velocity: float = 8.0
+## How fast the character turns to face the aim direction.
+@export var turn_speed: float = 14.0
 
 var _dash_cooldown_left := 0.0
-## Last direction we moved in, so a dash with no input still has a direction.
-var _facing := Vector2.UP
 
-@onready var visual: Node2D = $Visual
+@onready var visual: Node3D = $Visual
+@onready var body_mesh: MeshInstance3D = $Visual/Body
+@onready var muzzle: Marker3D = $Visual/Muzzle
+@onready var camera_rig: ThirdPersonCamera = $ThirdPersonCamera
 @onready var velocity_component: VelocityComponent = $VelocityComponent
 @onready var health_component: HealthComponent = $HealthComponent
 @onready var hurtbox: HurtboxComponent = $HurtboxComponent
 @onready var shooter: ShooterComponent = $ShooterComponent
 @onready var input_component: MoveInputComponent = $MoveInputComponent
-@onready var screen_clamp: ScreenClampComponent = $ScreenClampComponent
 @onready var pickup_collector: PickupCollectorComponent = $PickupCollectorComponent
-@onready var muzzle: Marker2D = $Muzzle
 @onready var state_machine: StateMachine = $StateMachine
 
 
@@ -38,24 +42,33 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_dash_cooldown_left = maxf(_dash_cooldown_left - delta, 0.0)
-	shooter.try_shoot(muzzle.global_position, Vector2.UP)
-	# 1) let the current state decide the velocity, 2) then move. Explicit order.
+	# 1) the current state decides the ground velocity,
 	state_machine.physics_update(delta)
-	velocity_component.move(self)
-	# 3) never leave the screen, even if something pushed us.
-	screen_clamp.clamp_target()
+	# 2) jumping only touches the vertical part, so it works in every state,
+	if Input.is_action_just_pressed(&"jump") and is_on_floor():
+		velocity_component.velocity.y = jump_velocity
+	# 3) then move (with gravity), 4) turn to face the aim, 5) shoot from the new spot.
+	velocity_component.move(self, delta)
+	_face_aim(delta)
+	if Input.is_action_pressed(&"shoot"):
+		shoot()
 
 
-func get_input_direction() -> Vector2:
-	var direction := input_component.get_direction()
-	if direction != Vector2.ZERO:
-		_facing = direction.normalized()
-	return direction
+## Fire toward the crosshair. The camera finds the point under it; the bullet
+## starts at the gun. Returns true if a shot was fired.
+func shoot() -> bool:
+	var target := camera_rig.get_aim_point()
+	return shooter.try_shoot(muzzle.global_position, muzzle.global_position.direction_to(target))
 
 
-func get_dash_direction() -> Vector2:
+func get_input_direction() -> Vector3:
+	return input_component.get_direction()
+
+
+## Dash where you are steering, or forward if you are standing still.
+func get_dash_direction() -> Vector3:
 	var direction := get_input_direction()
-	return direction.normalized() if direction != Vector2.ZERO else _facing
+	return direction.normalized() if direction != Vector3.ZERO else camera_rig.get_flat_forward()
 
 
 func can_dash() -> bool:
@@ -66,13 +79,17 @@ func start_dash_cooldown() -> void:
 	_dash_cooldown_left = dash_cooldown
 
 
+func _face_aim(delta: float) -> void:
+	visual.rotation.y = lerp_angle(visual.rotation.y, camera_rig.rotation.y, minf(turn_speed * delta, 1.0))
+
+
 func _on_health_changed(current: int, maximum: int) -> void:
 	# Translate a local signal into a global event for distant listeners.
 	EventBus.player_health_changed.emit(current, maximum)
 
 
 func _on_upgrade_collected(upgrade: Upgrade) -> void:
-	# The upgrade knows what it changes; the ship only hands itself over.
+	# The upgrade knows what it changes; the player only hands itself over.
 	upgrade.apply(self)
 	EventBus.upgrade_collected.emit(upgrade)
 

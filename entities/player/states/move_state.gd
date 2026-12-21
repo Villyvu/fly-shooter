@@ -13,7 +13,7 @@ func physics_update(delta: float) -> void:
 		request(&"dash")
 		return
 	var direction := player.get_input_direction()
-	if direction == Vector2.ZERO:
+	if direction == Vector3.ZERO:
 		request(&"idle")
 		return
 	player.velocity_component.accelerate_in_direction(direction, delta)

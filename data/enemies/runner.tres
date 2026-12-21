@@ -6,8 +6,8 @@
 script = ExtResource("1_stats")
 display_name = "Runner"
 max_health = 1
-move_speed = 210.0
-acceleration = 900.0
+move_speed = 6.5
+acceleration = 25.0
 contact_damage = 1
 score_value = 15
 color = Color(1, 0.8, 0.3, 1)

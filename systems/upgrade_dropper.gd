@@ -1,5 +1,5 @@
 class_name UpgradeDropper
-extends Node2D
+extends Node3D
 ## Sometimes drops a random upgrade where an enemy died.
 ##
 ## Another listener on EventBus.enemy_died, next to ScoreKeeper. Enemies have
@@ -17,14 +17,14 @@ func _ready() -> void:
 	EventBus.enemy_died.connect(_on_enemy_died)
 
 
-func _on_enemy_died(_score_value: int, at_position: Vector2) -> void:
+func _on_enemy_died(_score_value: int, at_position: Vector3) -> void:
 	if _rng.randf() < drop_chance:
-		# Deferred: enemies die during physics, and adding Area2Ds in the middle
+		# Deferred: enemies die during physics, and adding Area3Ds in the middle
 		# of a physics step is not allowed.
 		spawn_pickup.call_deferred(at_position)
 
 
-func spawn_pickup(at_position: Vector2, upgrade: Upgrade = null) -> Pickup:
+func spawn_pickup(at_position: Vector3, upgrade: Upgrade = null) -> Pickup:
 	if pickup_scene == null:
 		return null
 	if upgrade == null:

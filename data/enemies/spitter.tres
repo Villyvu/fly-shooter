@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3]
+
+[ext_resource type="Script" path="res://data/enemy_stats.gd" id="1_stats"]
+[ext_resource type="Resource" path="res://data/weapons/spit.tres" id="2_spit"]
+[ext_resource type="PackedScene" path="res://entities/enemy/ranged_enemy.tscn" id="3_scene"]
+
+[resource]
+script = ExtResource("1_stats")
+display_name = "Spitter"
+max_health = 3
+move_speed = 3.0
+acceleration = 12.0
+contact_damage = 1
+score_value = 25
+color = Color(0.65, 0.4, 1, 1)
+size_scale = 1.1
+min_level = 1
+weapon = ExtResource("2_spit")
+attack_range = 18.0
+scene = ExtResource("3_scene")
